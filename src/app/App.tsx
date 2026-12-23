@@ -49,10 +49,10 @@ export default function App() {
     const reset = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(async () => {
-        try { await api.lockVault(); } catch {}
+        try { await api.lockVault(); } catch { /* ignore */ }
         setRecords([]); setRevealed({}); setEditingId(null); setForm(emptyForm); setTagsText("");
         setNotice("已自动锁定（5 分钟无操作）。");
-        refreshStatus().catch(() => {});
+        refreshStatus().catch(() => { /* ignore */ });
       }, AUTO_LOCK_MS);
     };
     const events = ["mousemove", "keydown", "click", "input", "scroll"];
@@ -67,15 +67,15 @@ export default function App() {
     const clearUi = (msg: string) => { setRecords([]); setRevealed({}); setEditingId(null); setForm(emptyForm); setTagsText(""); setNotice(msg); };
     const onVis = async () => {
       if (document.visibilityState === "hidden") {
-        try { await api.lockVault(); } catch {}
+        try { await api.lockVault(); } catch { /* ignore */ }
         clearUi("已锁定（窗口隐藏/会话锁定）。");
-        refreshStatus().catch(() => {});
+        refreshStatus().catch(() => { /* ignore */ });
       } else {
         try {
           const s = await api.getVaultStatus();
           setStatus(s);
           if (!s.unlocked) clearUi("密码库已锁定。");
-        } catch {}
+        } catch { /* ignore */ }
       }
     };
     const onFocus = async () => {
@@ -83,7 +83,7 @@ export default function App() {
         const s = await api.getVaultStatus();
         setStatus(s);
         if (!s.unlocked) clearUi("密码库已锁定。");
-      } catch {}
+      } catch { /* ignore */ }
     };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("focus", onFocus);
@@ -113,7 +113,7 @@ export default function App() {
 
   async function handleLock() {
     setError(""); setNotice("");
-    try { await api.lockVault(); } catch {}
+    try { await api.lockVault(); } catch { /* ignore */ }
     setRecords([]); setRevealed({}); setEditingId(null); setForm(emptyForm); setTagsText(""); setQuery("");
     await refreshStatus();
     setNotice("密码库已锁定。");

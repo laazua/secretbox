@@ -105,6 +105,10 @@ pub fn get_record(conn: &Connection, state: &mut AppState, id: &str) -> AppResul
     row_to_dto(&row, state)
 }
 
+pub fn clipboard_should_clear(current: &str, expected: &str) -> bool {
+    !expected.is_empty() && current == expected
+}
+
 pub fn list_records(conn: &Connection, state: &mut AppState, query: Option<String>) -> AppResult<Vec<PasswordRecordDto>> {
     state.ensure_unlocked()?;
     let rows = repository::list_entries(conn)?;

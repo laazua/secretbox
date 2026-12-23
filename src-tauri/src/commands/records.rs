@@ -85,7 +85,7 @@ pub fn copy_password_to_clipboard(app: AppHandle, state: State<'_, Mutex<AppStat
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(30));
         if let Ok(current) = app2.clipboard().read_text() {
-            if current == expected {
+            if crate::services::record_service::clipboard_should_clear(&current, &expected) {
                 let _ = app2.clipboard().clear();
             }
         }
