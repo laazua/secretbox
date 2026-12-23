@@ -39,7 +39,8 @@ export default function App() {
 
   useEffect(() => {
     if (!status?.unlocked) return;
-    loadRecords().catch((e) => setError(errMsg(e)));
+    api.listRecords(query).then((res) => setRecords(res.records)).catch((e) => setError(errMsg(e)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load on unlock only; search is explicit
   }, [status?.unlocked]);
 
   // auto-lock timer (frontend UX); backend is authoritative
