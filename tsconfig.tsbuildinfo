@@ -1,0 +1,1 @@
+{"root":["./src/main.tsx","./src/app/App.tsx","./src/lib/tauri.ts","./src/types/vault.ts","./tests/smoke.test.ts","./tests/vault-security-storage.test.tsx","./tests/vault-ui.test.tsx","./vite.config.ts"],"version":"5.9.3"}

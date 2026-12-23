@@ -1,0 +1,32 @@
+# Node
+node_modules/
+dist/
+dist-release/
+build/
+*.log
+.env
+.env.*
+!.env.example
+
+# Rust/Tauri
+src-tauri/target/
+target/
+debug/
+release/
+*.rs.bk
+*.rlib
+*.prof*
+
+# IDE/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# Test/coverage
+coverage/
+
+# Local app data (dev)
+/.secretbox/
