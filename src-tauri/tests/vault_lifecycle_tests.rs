@@ -16,15 +16,15 @@ fn setup() -> (tempfile::TempDir, rusqlite::Connection, AppState) {
 fn create_unlock_lock_flow() {
     let (_dir, conn, mut state) = setup();
     vault_service::create_vault(&conn, &mut state, "master-password-123", "master-password-123").unwrap();
-    let status = vault_service::get_status(&conn, &state).unwrap();
+    let status = vault_service::get_status(&conn, &mut state).unwrap();
     assert!(status.exists && status.unlocked);
 
     vault_service::lock_vault(&mut state);
-    let status = vault_service::get_status(&conn, &state).unwrap();
+    let status = vault_service::get_status(&conn, &mut state).unwrap();
     assert!(status.exists && !status.unlocked);
 
     vault_service::unlock_vault(&conn, &mut state, "master-password-123").unwrap();
-    let status = vault_service::get_status(&conn, &state).unwrap();
+    let status = vault_service::get_status(&conn, &mut state).unwrap();
     assert!(status.exists && status.unlocked);
 }
 

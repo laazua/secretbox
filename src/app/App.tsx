@@ -64,25 +64,30 @@ export default function App() {
   // Lock when window/tab is hidden (covers OS session lock/sleep in WebView) and resync on resume.
   useEffect(() => {
     if (!status?.unlocked) return;
+    const clearUi = (msg: string) => { setRecords([]); setRevealed({}); setEditingId(null); setForm(emptyForm); setTagsText(""); setNotice(msg); };
     const onVis = async () => {
       if (document.visibilityState === "hidden") {
         try { await api.lockVault(); } catch {}
-        setRecords([]); setRevealed({}); setEditingId(null); setForm(emptyForm); setTagsText("");
-        setNotice("已锁定（窗口隐藏/会话锁定）。");
+        clearUi("已锁定（窗口隐藏/会话锁定）。");
         refreshStatus().catch(() => {});
       } else {
-        // on resume, ensure backend-expired sessions are reflected
         try {
           const s = await api.getVaultStatus();
           setStatus(s);
-          if (!s.unlocked) {
-            setRecords([]); setRevealed({}); setEditingId(null); setForm(emptyForm); setTagsText("");
-          }
+          if (!s.unlocked) clearUi("密码库已锁定。");
         } catch {}
       }
     };
+    const onFocus = async () => {
+      try {
+        const s = await api.getVaultStatus();
+        setStatus(s);
+        if (!s.unlocked) clearUi("密码库已锁定。");
+      } catch {}
+    };
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", onFocus);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("focus", onFocus); };
   }, [status?.unlocked]);
 
   async function handleCreateVault() {

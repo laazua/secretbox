@@ -34,6 +34,9 @@ pnpm test
 
 ```bash
 pnpm tauri build
+
+# 便携式打包
+pnpm tauri build --target x86_64-pc-windows-gnu --no-bundle
 ```
 
 默认目标：NSIS（见 `src-tauri/tauri.conf.json`）。

@@ -17,8 +17,11 @@ fn now_ms() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() as i64
 }
 
-pub fn get_status(conn: &Connection, state: &AppState) -> AppResult<VaultStatus> {
+pub fn get_status(conn: &Connection, state: &mut AppState) -> AppResult<VaultStatus> {
     let meta = repository::get_vault_meta(conn)?;
+    if state.session.is_some() && !state.is_unlocked() {
+        state.lock(); // expired
+    }
     Ok(VaultStatus { exists: meta.is_some(), unlocked: meta.is_some() && state.is_unlocked(), auto_lock_timeout_seconds: AUTO_LOCK_SECS })
 }
 

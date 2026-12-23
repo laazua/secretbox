@@ -29,8 +29,8 @@ mod imp {
     type BOOL = i32;
     type UINT = u32;
     type DWORD = u32;
+    type HPOWERNOTIFY = isize;
 
-    const HWND_MESSAGE: HWND = -3;
     const GWLP_WNDPROC: i32 = -4;
     const WM_WTSSESSION_CHANGE: UINT = 0x02B1;
     const WM_POWERBROADCAST: UINT = 0x0218;
@@ -38,7 +38,9 @@ mod imp {
     const WTS_SESSION_LOGOFF: WPARAM = 0x6;
     const PBT_APMSUSPEND: WPARAM = 0x0004;
     const PBT_APMRESUME_SUSPEND: WPARAM = 0x0007;
+    const PBT_APMRESUME_AUTOMATIC: WPARAM = 0x0012;
     const NOTIFY_FOR_THIS_SESSION: DWORD = 0;
+    const DEVICE_NOTIFY_WINDOW_HANDLE: DWORD = 0;
 
     #[repr(C)]
     struct MSG {
@@ -60,6 +62,8 @@ mod imp {
         fn TranslateMessage(msg: *const MSG) -> BOOL;
         fn DispatchMessageW(msg: *const MSG) -> LRESULT;
         fn DestroyWindow(hwnd: HWND) -> BOOL;
+        fn RegisterSuspendResumeNotification(hrecipient: isize, flags: DWORD) -> HPOWERNOTIFY;
+        fn UnregisterSuspendResumeNotification(handle: HPOWERNOTIFY) -> BOOL;
     }
     #[link(name = "wtsapi32")]
     extern "system" {
@@ -79,7 +83,7 @@ mod imp {
                 }
             }
             WM_POWERBROADCAST => {
-                if w == PBT_APMSUSPEND || w == PBT_APMRESUME_SUSPEND {
+                if w == PBT_APMSUSPEND || w == PBT_APMRESUME_SUSPEND || w == PBT_APMRESUME_AUTOMATIC {
                     lock_vault_now();
                 }
             }
@@ -91,10 +95,12 @@ mod imp {
     unsafe fn run() {
         let class = wide("STATIC");
         let name = wide("secretbox-lock-listener");
-        let hwnd = CreateWindowExW(0, class.as_ptr(), name.as_ptr(), 0, 0, 0, 0, 0, HWND_MESSAGE, 0, 0, std::ptr::null());
+        // Use a normal top-level hidden window (not HWND_MESSAGE) so session/power notifications are delivered.
+        let hwnd = CreateWindowExW(0, class.as_ptr(), name.as_ptr(), 0, 0, 0, 0, 0, 0, 0, 0, std::ptr::null());
         if hwnd == 0 { return; }
         SetWindowLongPtrW(hwnd, GWLP_WNDPROC, wndproc as *const () as isize);
         let _ = WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION);
+        let power_notify = RegisterSuspendResumeNotification(hwnd, DEVICE_NOTIFY_WINDOW_HANDLE);
 
         let mut msg: MSG = std::mem::zeroed();
         while GetMessageW(&mut msg, 0, 0, 0) > 0 {
@@ -102,6 +108,9 @@ mod imp {
             DispatchMessageW(&msg);
         }
 
+        if power_notify != 0 {
+            let _ = UnregisterSuspendResumeNotification(power_notify);
+        }
         let _ = WTSUnRegisterSessionNotification(hwnd);
         let _ = DestroyWindow(hwnd);
     }

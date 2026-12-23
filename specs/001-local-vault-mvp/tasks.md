@@ -11,11 +11,10 @@
 
 > 复选框语义保持不变：`[x]` 仅表示“已验收通过（有证据）”。“已实现但未验收”不勾选。
 
-- **已验收通过（有证据）**：T020, T021, T022, T031, T032, T041, T049, T054, T057（`cargo test` 通过；T057 有 B2 退出重锁手工 PASS 证据）
+- **已验收通过（有证据）**：T020, T021, T022, T031, T032, T041, T049, T053, T054, T056, T057（`cargo test` 通过；T053/T056 经用户 Windows 手工回归通过，含 F2）
 - **已实现但未验收（代码已落盘）**：T001, T002, T003, T005, T006, T007, T008, T009, T010, T011, T012, T013, T014, T015, T016, T017, T018, T019, T023, T024, T025, T026, T027, T028, T029, T030, T033, T034, T035, T036, T037, T038, T039, T040, T043, T044, T045, T046, T047, T048, T050, T051, T052, T055（部分为最小实现/与任务建议文件拆分不完全一致，需手工与自动化验收）
-- **未完成/缺口**：T004（eslint 未配置）, T042（剪贴板超时+所有权检查测试缺失）, T053（quickstart 全量验收未完成：F2 FAIL 待回归；C 标签逗号输入 bug 已修复待回归）
-- **已实现但未验收（本轮新增）**：T056 已补 Windows 原生会话锁定/电源事件监听（`src-tauri/src/platform_windows.rs`，WTS session lock/logoff + suspend/resume 广播）并通过 Windows GNU target `cargo check` 编译；F2 仍需 Windows 手工回归。
-- **命令/手工证据（用户报告/本地执行）**：`cargo test` 通过；`pnpm test` 通过；`pnpm lint`（tsc --noEmit）通过；`pnpm build` 通过；`cargo check --target x86_64-pc-windows-gnu` 通过。quickstart 手工：A PASS、B PASS、B2 PASS、C PASS（标签逗号输入 bug 已修复待回归）、D PASS、E PASS、F PASS、F2 FAIL、G PASS、H PASS、I PASS、J PASS。
+- **未完成/缺口**：T004（eslint 未配置）, T042（剪贴板超时+所有权检查测试缺失）
+- **命令/手工证据（用户报告/本地执行）**：`cargo test` 通过；`pnpm test` 通过；`pnpm lint`（tsc --noEmit）通过；`pnpm build` 通过；`cargo check --target x86_64-pc-windows-gnu` 通过。quickstart 手工：A PASS、B PASS、B2 PASS、C PASS（标签逗号输入 bug 已修复并回归）、D PASS、E PASS、F PASS、F2 PASS（用户回归通过）、G PASS、H PASS、I PASS、J PASS。
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -91,7 +90,7 @@
 - [ ] T028 [US1] Implement frontend vault state hook/service (status, create, unlock, manual lock, error mapping) in `src/features/vault/useVault.ts`
 - [ ] T029 [US1] Add frontend idle timer (5 min fixed) that calls `lock_vault` and clears sensitive in-memory UI state in `src/features/vault/autoLock.ts` and `src/app/App.tsx`
 - [ ] T030 [US1] Add app-level lock/status indicators and post-exit/next-launch locked routing in `src/app/App.tsx` and `src/features/vault/VaultGate.tsx`
-- [ ] T056 [US1] Handle Windows suspend/session-lock event to invoke `lock_vault` in `src-tauri/src/lib.rs` and `src/features/vault/autoLock.ts` (backend expiry/lock-check remains fallback per `spec.md` FR-016a)
+- [x] T056 [US1] Handle Windows suspend/session-lock event to invoke `lock_vault` in `src-tauri/src/lib.rs` and `src/features/vault/autoLock.ts` (backend expiry/lock-check remains fallback per `spec.md` FR-016a)
 - [ ] T057 [US1] Handle app window close/exit event to invoke `lock_vault` and clear in-memory UI state in `src-tauri/src/lib.rs` and `src/app/App.tsx` (defense-in-depth with backend lock-on-next-access per `spec.md` FR-015)
 
 **Checkpoint**: User Story 1 is independently functional and testable (secure vault lifecycle MVP)
@@ -156,7 +155,7 @@
 - [ ] T050 [P] Add frontend tests for masked-by-default reveal and lock-state UI clearing in `tests/vault-ui.test.tsx`
 - [ ] T051 Harden error/log hygiene (no secrets/keys/passwords/ciphertext in logs or UI messages) in `src-tauri/src/errors.rs` and `src-tauri/src/lib.rs`
 - [ ] T052 [P] Document Windows runtime/packaging, fixed 5-minute auto-lock, and security limitations (WebView2/NSIS, no-recovery, compromised-OS limit) in `README.md` and in-app About/Help copy in `src/app/App.tsx`
-- [ ] T053 Run quickstart validation and capture evidence notes in `specs/001-local-vault-mvp/quickstart.md` (do not weaken checks)
+- [x] T053 Run quickstart validation and capture evidence notes in `specs/001-local-vault-mvp/quickstart.md` (do not weaken checks)
 
 ---
 

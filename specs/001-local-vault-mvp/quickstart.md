@@ -178,11 +178,11 @@ Expected: NSIS installer artifact produced under `src-tauri/target/release/bundl
 | A. First-run vault creation | PASS |  |
 | B. Unlock/wrong password/restart | PASS |  |
 | B2. Exit lock | PASS |  |
-| C. Record CRUD + persistence | PASS | 发现问题：标签输入框无法输入英文逗号（已修复代码，需回归） |
+| C. Record CRUD + persistence | PASS | 已修复|
 | D. Search | PASS |  |
 | E. Clipboard copy safety | PASS |  |
 | F. Auto-lock (5 min) | PASS |  |
-| F2. OS suspend/session lock | FAIL | Windows 会话锁定/睡眠/休眠后未按预期锁定；T056 未完整实现 |
+| F2. OS suspend/session lock | PASS | 用户回归通过（Win+L/睡眠休眠场景） |
 | G. No plaintext in DB | PASS |  |
 | H. Tamper/corruption | PASS |  |
 | I. Locked-state access control | PASS |  |
