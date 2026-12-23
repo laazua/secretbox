@@ -14,7 +14,7 @@
 - [x] CHK002 Is the minimum master-password acceptance rule quantified with an explicit, testable threshold (length/value) and the rejection behavior defined? [Clarity, Spec §FR-002, §Edge Cases]
 - [x] CHK003 Are "wrong master password" outcomes specified as non-revealing (no partial correctness hint, no protected data exposure) with measurable acceptance criteria? [Clarity, Spec §FR-007, §SC-002]
 - [x] CHK004 Are repeated-failed-unlock requirements specified with concrete progressive-delay behavior (trigger, delay growth/limits, reset condition) rather than vague "slow down"? [Clarity, Gap, Spec §Edge Cases, Plan §Risk/Mitigation]
-- [ ] CHK005 Is the "master password cannot be recovered" limitation explicitly required as a user-visible setup disclosure, with wording responsibility/placement defined? [Completeness, Gap, Spec §Assumptions]
+- [x] CHK005 Is the "master password cannot be recovered" limitation explicitly required as a user-visible setup disclosure, with wording responsibility/placement defined? [Completeness, Gap, Spec §Assumptions]
 - [x] CHK006 Are requirements consistent between "master password is the only unlock secret" and any future/change-password architecture notes so MVP scope is unambiguous? [Consistency, Spec §FR-003, Plan §Design Decisions #5]
 
 ## KEK/DEK Key Management & Argon2id Parameters
