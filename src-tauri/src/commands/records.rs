@@ -19,12 +19,12 @@ fn with_db<T>(state: &State<'_, Mutex<AppState>>, f: impl FnOnce(&rusqlite::Conn
 
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ListInput { pub query: Option<String> }
+pub struct ListInput { pub space_id: String, pub query: Option<String> }
 
 #[tauri::command]
 pub fn list_password_records(state: State<'_, Mutex<AppState>>, input: ListInput) -> AppResult<serde_json::Value> {
     with_db(&state, |conn, st| {
-        let records = record_service::list_records(conn, st, input.query)?;
+        let records = record_service::list_records(conn, st, &input.space_id, input.query)?;
         Ok(serde_json::json!({ "records": records }))
     })
 }

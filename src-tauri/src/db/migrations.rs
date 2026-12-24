@@ -1,4 +1,4 @@
-use rusqlite::{Connection, OptionalExtension};
+use rusqlite::Connection;
 use crate::errors::{AppError, AppResult};
 
 fn has_column(conn: &Connection, table: &str, col: &str) -> AppResult<bool> {

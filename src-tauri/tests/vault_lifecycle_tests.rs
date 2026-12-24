@@ -72,7 +72,7 @@ fn session_expiry_locks_access() {
     if let Some(s) = state.session.as_mut() {
         s.last_activity = std::time::Instant::now() - std::time::Duration::from_secs(301);
     }
-    let err = secretbox_lib::services::record_service::list_records(&conn, &mut state, None).unwrap_err();
+    let err = secretbox_lib::services::record_service::list_records(&conn, &mut state, "any-space", None).unwrap_err();
     assert_eq!(err.code, "VAULT_LOCKED");
     assert!(!state.is_unlocked());
 }

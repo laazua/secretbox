@@ -17,7 +17,8 @@ describe("frontend storage safety", () => {
     invoke.mockReset();
     invoke.mockImplementation(async (cmd: string) => {
       if (cmd === "get_vault_status") return { exists: true, unlocked: true, autoLockTimeoutSeconds: 300 };
-      if (cmd === "list_password_records") return { records: [{ id: "1", title: "GitHub", username: "alice", password: secret, url: "https://github.com", notes: "n", tags: ["dev"], createdAt: 0, updatedAt: 0 }] };
+      if (cmd === "list_spaces") return { spaces: [{ id: "s1", name: "默认空间", isDefault: true, createdAt: 0, updatedAt: 0, recordCount: 1 }] };
+      if (cmd === "list_password_records") return { records: [{ id: "1", spaceId: "s1", title: "GitHub", username: "alice", password: secret, url: "https://github.com", notes: "n", tags: ["dev"], createdAt: 0, updatedAt: 0 }] };
       if (cmd === "copy_password_to_clipboard") return { copied: true, clearAfterSeconds: 30 };
       if (cmd === "lock_vault") return { locked: true };
       throw new Error("unexpected " + cmd);

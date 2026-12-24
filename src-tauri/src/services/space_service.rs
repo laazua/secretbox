@@ -54,21 +54,24 @@ fn ensure_unique_name(conn: &Connection, state: &AppState, name: &str, exclude_i
 }
 
 pub fn ensure_default_space(conn: &Connection, state: &mut AppState) -> AppResult<SpaceRow> {
-    let session = state.ensure_unlocked()?;
+    state.ensure_unlocked()?;
     let spaces = repository::list_spaces(conn)?;
     if let Some(default) = spaces.iter().find(|s| s.is_default).cloned() {
         repository::backfill_entries_space(conn, &default.id)?;
         return Ok(default);
     }
     if let Some(first) = spaces.first().cloned() {
-        // no default flagged (shouldn't happen) - treat first as default target for backfill
         repository::backfill_entries_space(conn, &first.id)?;
         return Ok(first);
     }
+    let (vault_id, dek) = {
+        let session = state.session.as_ref().ok_or_else(AppError::vault_locked)?;
+        (session.vault_id.clone(), session.dek.clone())
+    };
     let id = Uuid::new_v4().to_string();
     let now = now_ms();
-    let aad = aad_space(&session.vault_id, &id, SCHEMA_VERSION);
-    let (encrypted_name, nonce) = encrypt_payload(&session.dek, DEFAULT_SPACE_NAME.as_bytes(), &aad)?;
+    let aad = aad_space(&vault_id, &id, SCHEMA_VERSION);
+    let (encrypted_name, nonce) = encrypt_payload(&dek, DEFAULT_SPACE_NAME.as_bytes(), &aad)?;
     let row = SpaceRow { id: id.clone(), schema_version: SCHEMA_VERSION, name_nonce: nonce.to_vec(), encrypted_name, is_default: true, created_at: now, updated_at: now };
     repository::insert_space(conn, &row)?;
     repository::backfill_entries_space(conn, &id)?;
@@ -88,27 +91,35 @@ pub fn list_spaces(conn: &Connection, state: &mut AppState) -> AppResult<Vec<Spa
 }
 
 pub fn create_space(conn: &Connection, state: &mut AppState, name: &str) -> AppResult<SpaceDto> {
-    let session = state.ensure_unlocked()?;
+    state.ensure_unlocked()?;
     ensure_default_space(conn, state)?;
     let name = validate_name(name)?;
     ensure_unique_name(conn, state, &name, None)?;
+    let (vault_id, dek) = {
+        let session = state.session.as_ref().ok_or_else(AppError::vault_locked)?;
+        (session.vault_id.clone(), session.dek.clone())
+    };
     let id = Uuid::new_v4().to_string();
     let now = now_ms();
-    let aad = aad_space(&session.vault_id, &id, SCHEMA_VERSION);
-    let (encrypted_name, nonce) = encrypt_payload(&session.dek, name.as_bytes(), &aad)?;
+    let aad = aad_space(&vault_id, &id, SCHEMA_VERSION);
+    let (encrypted_name, nonce) = encrypt_payload(&dek, name.as_bytes(), &aad)?;
     let row = SpaceRow { id, schema_version: SCHEMA_VERSION, name_nonce: nonce.to_vec(), encrypted_name, is_default: false, created_at: now, updated_at: now };
     repository::insert_space(conn, &row)?;
     row_to_dto(&row, state, 0)
 }
 
 pub fn rename_space(conn: &Connection, state: &mut AppState, id: &str, name: &str) -> AppResult<SpaceDto> {
-    let session = state.ensure_unlocked()?;
+    state.ensure_unlocked()?;
     ensure_default_space(conn, state)?;
     let mut row = repository::get_space(conn, id)?;
     let name = validate_name(name)?;
     ensure_unique_name(conn, state, &name, Some(id))?;
-    let aad = aad_space(&session.vault_id, &row.id, SCHEMA_VERSION);
-    let (encrypted_name, nonce) = encrypt_payload(&session.dek, name.as_bytes(), &aad)?;
+    let (vault_id, dek) = {
+        let session = state.session.as_ref().ok_or_else(AppError::vault_locked)?;
+        (session.vault_id.clone(), session.dek.clone())
+    };
+    let aad = aad_space(&vault_id, &row.id, SCHEMA_VERSION);
+    let (encrypted_name, nonce) = encrypt_payload(&dek, name.as_bytes(), &aad)?;
     row.encrypted_name = encrypted_name;
     row.name_nonce = nonce.to_vec();
     row.updated_at = now_ms();
@@ -127,7 +138,6 @@ pub fn delete_space(conn: &Connection, state: &mut AppState, id: &str) -> AppRes
     }
     let total = repository::count_spaces(conn)?;
     if total <= 1 || row.is_default {
-        // block deleting last space; also block default to keep a stable default
         return Err(AppError::validation("Cannot delete the last/default space."));
     }
     repository::delete_space(conn, id)?;

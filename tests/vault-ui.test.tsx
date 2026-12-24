@@ -2,7 +2,8 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
-const records = [{ id: "1", title: "GitHub", username: "alice", password: "S3cret!value", url: "", notes: "", tags: [], createdAt: 0, updatedAt: 0 }];
+const space = { id: "s1", name: "默认空间", isDefault: true, createdAt: 0, updatedAt: 0, recordCount: 1 };
+const records = [{ id: "1", spaceId: "s1", title: "GitHub", username: "alice", password: "S3cret!value", url: "", notes: "", tags: [], createdAt: 0, updatedAt: 0 }];
 const { invoke, state } = vi.hoisted(() => ({ invoke: vi.fn(), state: { unlocked: true } }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
@@ -14,6 +15,7 @@ describe("vault UI", () => {
     invoke.mockReset();
     invoke.mockImplementation(async (cmd: string) => {
       if (cmd === "get_vault_status") return { exists: true, unlocked: state.unlocked, autoLockTimeoutSeconds: 300 };
+      if (cmd === "list_spaces") return { spaces: [space] };
       if (cmd === "list_password_records") return { records };
       if (cmd === "lock_vault") { state.unlocked = false; return { locked: true }; }
       throw new Error("unexpected " + cmd);

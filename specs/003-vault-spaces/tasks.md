@@ -17,8 +17,8 @@
 
 **Purpose**: Confirm scope and baseline
 
-- [ ] T001 Review existing record/vault implementation and contracts in `src-tauri/src/db/migrations.rs`, `src-tauri/src/services/record_service.rs`, `src/app/App.tsx`, and `specs/003-vault-spaces/contracts/tauri-commands.md`
-- [ ] T002 Capture baseline automated checks (`cargo test --manifest-path src-tauri/Cargo.toml`, `pnpm test`, `pnpm lint`) before changes
+- [x] T001 Review existing record/vault implementation and contracts in `src-tauri/src/db/migrations.rs`, `src-tauri/src/services/record_service.rs`, `src/app/App.tsx`, and `specs/003-vault-spaces/contracts/tauri-commands.md`
+- [x] T002 Capture baseline automated checks (`cargo test --manifest-path src-tauri/Cargo.toml`, `pnpm test`, `pnpm lint`) before changes
 
 ---
 
@@ -28,12 +28,12 @@
 
 **⚠️ CRITICAL**: No user story work should begin until this phase is complete
 
-- [ ] T003 Add `spaces` table and `entries.space_id` migration/default-space backfill in `src-tauri/src/db/migrations.rs` (per `data-model.md` Space.id/Space.encrypted_name/Space.name_nonce/Space.is_default, PasswordRecord.space_id)
-- [ ] T004 [P] Add Space DTO/model and record `space_id` field in `src-tauri/src/models/space.rs`, `src-tauri/src/models/record.rs`, and `src-tauri/src/models/mod.rs` (per `data-model.md` Space.*, PasswordRecord.space_id)
-- [ ] T005 [P] Add frontend Space types and `spaceId` record fields in `src/types/vault.ts` and `src/lib/tauri.ts` (contract: `specs/003-vault-spaces/contracts/tauri-commands.md`)
-- [ ] T006 Implement space repository CRUD/count helpers in `src-tauri/src/db/repository.rs` (per `data-model.md` Space.id/Space.is_default/Space.created_at/Space.updated_at)
-- [ ] T007 Implement space service (create/list default, encrypt/decrypt name with AAD, name validation 1..100 trim+case-insensitive uniqueness) in `src-tauri/src/services/space_service.rs` and `src-tauri/src/services/mod.rs` (per `data-model.md` Space.name_nonce/Space.encrypted_name)
-- [ ] T008 Register new space command module wiring in `src-tauri/src/commands/spaces.rs`, `src-tauri/src/commands/mod.rs`, and `src-tauri/src/lib.rs`
+- [x] T003 Add `spaces` table and `entries.space_id` migration/default-space backfill in `src-tauri/src/db/migrations.rs` (per `data-model.md` Space.id/Space.encrypted_name/Space.name_nonce/Space.is_default, PasswordRecord.space_id)
+- [x] T004 [P] Add Space DTO/model and record `space_id` field in `src-tauri/src/models/space.rs`, `src-tauri/src/models/record.rs`, and `src-tauri/src/models/mod.rs` (per `data-model.md` Space.*, PasswordRecord.space_id)
+- [x] T005 [P] Add frontend Space types and `spaceId` record fields in `src/types/vault.ts` and `src/lib/tauri.ts` (contract: `specs/003-vault-spaces/contracts/tauri-commands.md`)
+- [x] T006 Implement space repository CRUD/count helpers in `src-tauri/src/db/repository.rs` (per `data-model.md` Space.id/Space.is_default/Space.created_at/Space.updated_at)
+- [x] T007 Implement space service (create/list default, encrypt/decrypt name with AAD, name validation 1..100 trim+case-insensitive uniqueness) in `src-tauri/src/services/space_service.rs` and `src-tauri/src/services/mod.rs` (per `data-model.md` Space.name_nonce/Space.encrypted_name)
+- [x] T008 Register new space command module wiring in `src-tauri/src/commands/spaces.rs`, `src-tauri/src/commands/mod.rs`, and `src-tauri/src/lib.rs`
 
 **Checkpoint**: DB/model/service foundation ready
 
@@ -47,15 +47,15 @@
 
 ### Tests for User Story 1
 
-- [ ] T009 [P] [US1] Add Rust migration/service tests for default space creation and existing-record backfill in `src-tauri/tests/space_migration_tests.rs` (covers `data-model.md` PasswordRecord.space_id migration)
-- [ ] T010 [P] [US1] Add Rust tests for space-scoped record create/list isolation in `src-tauri/tests/space_record_tests.rs`
+- [x] T009 [P] [US1] Add Rust migration/service tests for default space creation and existing-record backfill in `src-tauri/tests/space_migration_tests.rs` (covers `data-model.md` PasswordRecord.space_id migration)
+- [x] T010 [P] [US1] Add Rust tests for space-scoped record create/list isolation in `src-tauri/tests/space_record_tests.rs`
 
 ### Implementation for User Story 1
 
-- [ ] T011 [US1] Implement `list_spaces` and `create_space` commands in `src-tauri/src/commands/spaces.rs` using `src-tauri/src/services/space_service.rs`
-- [ ] T012 [US1] Update record service/commands to require and filter by `spaceId` for list/create in `src-tauri/src/services/record_service.rs` and `src-tauri/src/commands/records.rs` (per `data-model.md` PasswordRecord.space_id)
-- [ ] T013 [US1] Add space list/create/select UI and selected-space state in `src/app/App.tsx`
-- [ ] T014 [US1] Wire frontend create/list flows to selected space in `src/app/App.tsx` and `src/lib/tauri.ts` (contract: list/create record with spaceId)
+- [x] T011 [US1] Implement `list_spaces` and `create_space` commands in `src-tauri/src/commands/spaces.rs` using `src-tauri/src/services/space_service.rs`
+- [x] T012 [US1] Update record service/commands to require and filter by `spaceId` for list/create in `src-tauri/src/services/record_service.rs` and `src-tauri/src/commands/records.rs` (per `data-model.md` PasswordRecord.space_id)
+- [x] T013 [US1] Add space list/create/select UI and selected-space state in `src/app/App.tsx`
+- [x] T014 [US1] Wire frontend create/list flows to selected space in `src/app/App.tsx` and `src/lib/tauri.ts` (contract: list/create record with spaceId)
 
 **Checkpoint**: US1 independently functional (MVP)
 
@@ -69,13 +69,13 @@
 
 ### Tests for User Story 2
 
-- [ ] T015 [P] [US2] Add Rust tests for rename and move-record behavior in `src-tauri/tests/space_record_tests.rs`
+- [x] T015 [P] [US2] Add Rust tests for rename and move-record behavior in `src-tauri/tests/space_record_tests.rs`
 
 ### Implementation for User Story 2
 
-- [ ] T016 [US2] Implement `rename_space` command/service/repo path in `src-tauri/src/commands/spaces.rs`, `src-tauri/src/services/space_service.rs`, and `src-tauri/src/db/repository.rs` (per `data-model.md` Space.encrypted_name/Space.name_nonce/Space.updated_at)
-- [ ] T017 [US2] Update record update flow to allow space move (`spaceId`) in `src-tauri/src/services/record_service.rs` and `src-tauri/src/commands/records.rs` (per `data-model.md` PasswordRecord.space_id)
-- [ ] T018 [US2] Add rename-space and move-record controls in `src/app/App.tsx`
+- [x] T016 [US2] Implement `rename_space` command/service/repo path in `src-tauri/src/commands/spaces.rs`, `src-tauri/src/services/space_service.rs`, and `src-tauri/src/db/repository.rs` (per `data-model.md` Space.encrypted_name/Space.name_nonce/Space.updated_at)
+- [x] T017 [US2] Update record update flow to allow space move (`spaceId`) in `src-tauri/src/services/record_service.rs` and `src-tauri/src/commands/records.rs` (per `data-model.md` PasswordRecord.space_id)
+- [x] T018 [US2] Add rename-space and move-record controls in `src/app/App.tsx`
 
 **Checkpoint**: US1+US2 functional
 
@@ -89,13 +89,13 @@
 
 ### Tests for User Story 3
 
-- [ ] T019 [P] [US3] Add Rust tests for delete-empty, block-non-empty, and last-space protection in `src-tauri/tests/space_migration_tests.rs`
+- [x] T019 [P] [US3] Add Rust tests for delete-empty, block-non-empty, and last-space protection in `src-tauri/tests/space_migration_tests.rs`
 
 ### Implementation for User Story 3
 
-- [ ] T020 [US3] Implement `delete_space` with non-empty/last-space guards in `src-tauri/src/services/space_service.rs`, `src-tauri/src/db/repository.rs`, and `src-tauri/src/commands/spaces.rs` (per `data-model.md` Space.id/Space.is_default)
-- [ ] T021 [US3] Add delete-space UI with confirmation and error handling in `src/app/App.tsx`
-- [ ] T022 [US3] Ensure selected-space fallback after deletion in `src/app/App.tsx`
+- [x] T020 [US3] Implement `delete_space` with non-empty/last-space guards in `src-tauri/src/services/space_service.rs`, `src-tauri/src/db/repository.rs`, and `src-tauri/src/commands/spaces.rs` (per `data-model.md` Space.id/Space.is_default)
+- [x] T021 [US3] Add delete-space UI with confirmation and error handling in `src/app/App.tsx`
+- [x] T022 [US3] Ensure selected-space fallback after deletion in `src/app/App.tsx`
 
 **Checkpoint**: All user stories functional
 
@@ -105,11 +105,11 @@
 
 **Purpose**: Regression, docs, and delivery
 
-- [ ] T023 [P] Update frontend tests for space-aware flows in `tests/vault-ui.test.tsx` and `tests/vault-security-storage.test.tsx`
-- [ ] T024 [P] Update quickstart/notes if command names differ in `specs/003-vault-spaces/quickstart.md`
-- [ ] T025 Run automated checks (`cargo test --manifest-path src-tauri/Cargo.toml`, `pnpm lint`, `pnpm test`, `pnpm build`)
-- [ ] T026 Run manual quickstart validation from `specs/003-vault-spaces/quickstart.md` and record results
-- [ ] T027 Rebuild Windows portable package and update `dist-release/`
+- [x] T023 [P] Update frontend tests for space-aware flows in `tests/vault-ui.test.tsx` and `tests/vault-security-storage.test.tsx`
+- [x] T024 [P] Update quickstart/notes if command names differ in `specs/003-vault-spaces/quickstart.md`
+- [x] T025 Run automated checks (`cargo test --manifest-path src-tauri/Cargo.toml`, `pnpm lint`, `pnpm test`, `pnpm build`)
+- [x] T026 Run manual quickstart validation from `specs/003-vault-spaces/quickstart.md` and record results
+- [x] T027 Rebuild Windows portable package and update `dist-release/`
 
 ---
 
@@ -157,6 +157,9 @@ T010 [US1] space-scoped record tests in src-tauri/tests/space_record_tests.rs
 4. Polish/regression/rebuild
 
 ## Notes
+
+- Evidence (2026-12-24): `cargo test --manifest-path src-tauri/Cargo.toml` PASS (22 tests incl. space migration/record scoping). `pnpm lint/test/build` PASS. `cargo build --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-gnu --release` PASS. `dist-release/SecretBox-windows-x64-portable.zip` rebuilt.
+- T026 手工验收：用户确认通过（2026-12-24）。
 
 - Keep all existing security invariants (encryption, lock, clipboard, no network).
 - Migration must be transactional/idempotent.

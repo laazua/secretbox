@@ -5,6 +5,7 @@ use crate::crypto::envelope::{aad_record, decrypt_payload, encrypt_payload};
 use crate::db::repository::{self, EntryRow};
 use crate::errors::{AppError, AppResult};
 use crate::models::record::{PasswordRecordDto, PasswordRecordInput, RecordPayload};
+use crate::services::space_service;
 use crate::state::AppState;
 
 const SCHEMA_VERSION: i64 = 1;
@@ -37,7 +38,10 @@ fn validate(input: &PasswordRecordInput) -> AppResult<PasswordRecordInput> {
     if input.username.chars().count() > 500 { return Err(AppError::validation("Username is too long.")); }
     if input.url.chars().count() > 2048 { return Err(AppError::validation("URL is too long.")); }
     if input.notes.chars().count() > 20_000 { return Err(AppError::validation("Notes are too long.")); }
+    let space_id = input.space_id.trim().to_string();
+    if space_id.is_empty() { return Err(AppError::validation("Space is required.")); }
     Ok(PasswordRecordInput {
+        space_id,
         title,
         username: input.username.clone(),
         password: input.password.clone(),
@@ -55,6 +59,7 @@ fn row_to_dto(row: &EntryRow, state: &AppState) -> AppResult<PasswordRecordDto> 
     let payload: RecordPayload = serde_json::from_slice(&plain).map_err(|_| AppError::crypto())?;
     Ok(PasswordRecordDto {
         id: row.id.clone(),
+        space_id: row.space_id.clone(),
         title: payload.title,
         username: payload.username,
         password: payload.password,
@@ -67,29 +72,39 @@ fn row_to_dto(row: &EntryRow, state: &AppState) -> AppResult<PasswordRecordDto> 
 }
 
 pub fn create_record(conn: &Connection, state: &mut AppState, input: PasswordRecordInput) -> AppResult<PasswordRecordDto> {
-    let session = state.ensure_unlocked()?;
+    state.ensure_unlocked()?;
     let input = validate(&input)?;
+    space_service::ensure_space_exists(conn, state, &input.space_id)?;
+    let (vault_id, dek) = {
+        let session = state.session.as_ref().ok_or_else(AppError::vault_locked)?;
+        (session.vault_id.clone(), session.dek.clone())
+    };
     let id = Uuid::new_v4().to_string();
     let now = now_ms();
     let payload = RecordPayload { title: input.title, username: input.username, password: input.password, url: input.url, notes: input.notes, tags: input.tags };
     let plain = serde_json::to_vec(&payload).map_err(|_| AppError::internal())?;
-    let aad = aad_record(&session.vault_id, &id, ENTRY_TYPE, SCHEMA_VERSION);
-    let (ciphertext, nonce) = encrypt_payload(&session.dek, &plain, &aad)?;
-    let row = EntryRow { id: id.clone(), entry_type: ENTRY_TYPE.to_string(), schema_version: SCHEMA_VERSION, nonce: nonce.to_vec(), encrypted_payload: ciphertext, created_at: now, updated_at: now };
+    let aad = aad_record(&vault_id, &id, ENTRY_TYPE, SCHEMA_VERSION);
+    let (ciphertext, nonce) = encrypt_payload(&dek, &plain, &aad)?;
+    let row = EntryRow { id: id.clone(), space_id: input.space_id, entry_type: ENTRY_TYPE.to_string(), schema_version: SCHEMA_VERSION, nonce: nonce.to_vec(), encrypted_payload: ciphertext, created_at: now, updated_at: now };
     repository::insert_entry(conn, &row)?;
     row_to_dto(&row, state)
 }
 
 pub fn update_record(conn: &Connection, state: &mut AppState, id: &str, input: PasswordRecordInput) -> AppResult<PasswordRecordDto> {
-    let session = state.ensure_unlocked()?;
+    state.ensure_unlocked()?;
     let existing = repository::get_entry(conn, id)?;
     let input = validate(&input)?;
+    space_service::ensure_space_exists(conn, state, &input.space_id)?;
+    let (vault_id, dek) = {
+        let session = state.session.as_ref().ok_or_else(AppError::vault_locked)?;
+        (session.vault_id.clone(), session.dek.clone())
+    };
     let now = now_ms();
     let payload = RecordPayload { title: input.title, username: input.username, password: input.password, url: input.url, notes: input.notes, tags: input.tags };
     let plain = serde_json::to_vec(&payload).map_err(|_| AppError::internal())?;
-    let aad = aad_record(&session.vault_id, &existing.id, ENTRY_TYPE, SCHEMA_VERSION);
-    let (ciphertext, nonce) = encrypt_payload(&session.dek, &plain, &aad)?;
-    let row = EntryRow { id: existing.id.clone(), entry_type: ENTRY_TYPE.to_string(), schema_version: SCHEMA_VERSION, nonce: nonce.to_vec(), encrypted_payload: ciphertext, created_at: existing.created_at, updated_at: now };
+    let aad = aad_record(&vault_id, &existing.id, ENTRY_TYPE, SCHEMA_VERSION);
+    let (ciphertext, nonce) = encrypt_payload(&dek, &plain, &aad)?;
+    let row = EntryRow { id: existing.id.clone(), space_id: input.space_id, entry_type: ENTRY_TYPE.to_string(), schema_version: SCHEMA_VERSION, nonce: nonce.to_vec(), encrypted_payload: ciphertext, created_at: existing.created_at, updated_at: now };
     repository::update_entry(conn, &row)?;
     row_to_dto(&row, state)
 }
@@ -109,9 +124,10 @@ pub fn clipboard_should_clear(current: &str, expected: &str) -> bool {
     !expected.is_empty() && current == expected
 }
 
-pub fn list_records(conn: &Connection, state: &mut AppState, query: Option<String>) -> AppResult<Vec<PasswordRecordDto>> {
+pub fn list_records(conn: &Connection, state: &mut AppState, space_id: &str, query: Option<String>) -> AppResult<Vec<PasswordRecordDto>> {
     state.ensure_unlocked()?;
-    let rows = repository::list_entries(conn)?;
+    space_service::ensure_space_exists(conn, state, space_id)?;
+    let rows = repository::list_entries_by_space(conn, space_id)?;
     let mut out = Vec::new();
     for row in rows {
         let dto = row_to_dto(&row, state)?;
