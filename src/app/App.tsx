@@ -210,25 +210,32 @@ export default function App() {
     } catch (e) { setError(errMsg(e)); }
   }
 
-  async function handleRenameSpace() {
-    const space = spaces.find((s) => s.id === selectedSpaceId);
+  async function handleRenameSpace(spaceId: string) {
+    const space = spaces.find((s) => s.id === spaceId);
     if (!space) return;
     const name = window.prompt("重命名空间", space.name);
     if (name == null) return;
     setError(""); setNotice("");
-    try { await api.renameSpace(space.id, name); await loadSpaces(space.id); setNotice("空间已重命名。"); }
-    catch (e) { setError(errMsg(e)); }
+    try {
+      await api.renameSpace(space.id, name);
+      await loadSpaces(selectedSpaceId);
+      setNotice("空间已重命名。");
+    } catch (e) { setError(errMsg(e)); }
   }
 
-  async function handleDeleteSpace() {
-    const space = spaces.find((s) => s.id === selectedSpaceId);
+  async function handleDeleteSpace(spaceId: string) {
+    const space = spaces.find((s) => s.id === spaceId);
     if (!space) return;
     if (!window.confirm(`确认删除空间“${space.name}”？仅空空间可删除。`)) return;
     setError(""); setNotice("");
     try {
       await api.deleteSpace(space.id);
-      const { selectedId } = await loadSpaces();
-      if (selectedId) await loadRecords(selectedId, ""); else setRecords([]);
+      const wasSelected = space.id === selectedSpaceId;
+      const { selectedId } = await loadSpaces(wasSelected ? undefined : selectedSpaceId);
+      if (wasSelected) {
+        if (selectedId) await loadRecords(selectedId, "");
+        else setRecords([]);
+      }
       setNotice("空间已删除。");
     } catch (e) { setError(errMsg(e)); }
   }
@@ -283,9 +290,10 @@ export default function App() {
   const selectedSpace = spaces.find((s) => s.id === selectedSpaceId);
   const inputCls = "mt-1.5 w-full rounded-xl border border-[#d2d2d7] bg-white px-3.5 py-2.5 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#86868b] focus:border-[#0071e3] focus:ring-4 focus:ring-[#0071e3]/10";
   const labelCls = "block text-[13px] font-medium text-[#424245]";
-  const primaryBtn = "inline-flex items-center justify-center rounded-xl bg-[#0071e3] px-4 py-2.5 text-[14px] font-medium text-white transition hover:bg-[#0077ed] disabled:opacity-50 disabled:cursor-not-allowed";
-  const secondaryBtn = "inline-flex items-center justify-center rounded-xl border border-[#d2d2d7] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1d1d1f] transition hover:bg-[#f5f5f7]";
+  const primaryBtn = "inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0071e3] px-4 py-2.5 text-[14px] font-medium text-white shadow-[0_10px_20px_-10px_rgba(0,113,227,0.7)] transition hover:bg-[#0077ed] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/25 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none";
+  const secondaryBtn = "inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d2d2d7]/85 bg-white/85 px-4 py-2.5 text-[14px] font-medium text-[#1d1d1f] transition hover:border-[#c7c7cc] hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/15 disabled:cursor-not-allowed disabled:opacity-50";
   const cardCls = "bg-white/90 backdrop-blur rounded-2xl border border-[#d2d2d7]/60 shadow-[0_1px_2px_rgba(0,0,0,0.04)]";
+  const glassCard = "rounded-3xl border border-white/75 bg-white/80 backdrop-blur-xl shadow-[0_20px_50px_-28px_rgba(15,35,70,0.28),0_2px_8px_rgba(15,35,70,0.04)]";
 
   const authInputCls = "auth-input";
   const authLabelCls = "block text-[13px] font-medium text-[#424245]";
@@ -357,86 +365,136 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen p-6 md:p-8 bg-[#f5f5f7]">
-      <div className="max-w-5xl mx-auto space-y-5">
-        <div className={`${cardCls} px-5 py-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between`}>
-          <div>
-            <div className="text-[12px] font-medium text-[#6e6e73] tracking-wide">SECRETBOX</div>
-            <h1 className="text-[24px] font-semibold tracking-tight text-[#1d1d1f]">密码库</h1>
-            <p className="text-[12px] text-[#86868b] mt-0.5">本地离线 · 自动锁定 5 分钟（固定） · {filteredHint}</p>
+    <div className="dash-bg min-h-screen p-4 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-5xl space-y-4 md:space-y-5">
+        <div className={`${glassCard} flex flex-col gap-4 px-5 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between`}>
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0071e3] to-[#5856d6] shadow-[0_8px_20px_-6px_rgba(0,113,227,0.6)]">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+                <path d="M9.5 12.2l1.8 1.8 3.4-3.6" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold tracking-[0.16em] text-[#6e6e73]">SECRETBOX · LOCAL VAULT</div>
+              <h1 className="mt-0.5 text-[24px] font-semibold leading-tight tracking-tight text-[#1d1d1f]">密码库</h1>
+              <p className="mt-0.5 truncate text-[12px] text-[#86868b]">本地离线 · 自动锁定 5 分钟（固定） · {filteredHint}</p>
+            </div>
           </div>
-          <div className="flex gap-2 flex-wrap">
-            <button className={secondaryBtn} onClick={() => { setError(""); setSpacesDrawerOpen(true); }}>空间：{selectedSpace?.name || "未选择"}</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative inline-flex min-w-0 items-center">
+              <span className="sr-only">选择空间</span>
+              <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3 h-4 w-4 text-[#6e6e73]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10" />
+              </svg>
+              <select
+                aria-label="选择空间"
+                value={selectedSpaceId}
+                onChange={(e) => handleSelectSpace(e.target.value)}
+                disabled={spaces.length === 0}
+                className="w-full max-w-[220px] appearance-none truncate rounded-xl border border-[#d2d2d7]/85 bg-white/90 py-2.5 pl-9 pr-9 text-[13px] font-medium text-[#1d1d1f] outline-none transition hover:border-[#c7c7cc] hover:bg-white focus:border-[#0071e3] focus:ring-4 focus:ring-[#0071e3]/10 disabled:cursor-not-allowed disabled:opacity-55"
+              >
+                {spaces.length === 0 && <option value="">未选择空间</option>}
+                {spaces.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}（{s.recordCount} 条）</option>
+                ))}
+              </select>
+              <svg viewBox="0 0 24 24" className="pointer-events-none absolute right-3 h-4 w-4 text-[#86868b]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </label>
+            <button className={secondaryBtn} onClick={() => { setError(""); setSpacesDrawerOpen(true); }}>管理空间</button>
             <button className={primaryBtn} onClick={openNewRecord}>新增记录</button>
             <button className={secondaryBtn} onClick={handleLock}>锁定</button>
           </div>
         </div>
 
-        <div className={`${cardCls} p-4 flex flex-col gap-3 md:flex-row md:items-center`}>
-          <input className="flex-1 rounded-xl border border-[#d2d2d7] bg-white px-3.5 py-2.5 text-[14px] outline-none transition placeholder:text-[#86868b] focus:border-[#0071e3] focus:ring-4 focus:ring-[#0071e3]/10" placeholder="搜索标题/用户名/网址/备注/标签" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&loadRecords(selectedSpaceId, e.currentTarget.value)} />
+        <div className={`${glassCard} flex flex-col gap-3 p-3 sm:p-4 md:flex-row md:items-center`}>
+          <div className="relative min-w-0 flex-1">
+            <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868b]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input className="w-full rounded-xl border border-[#d2d2d7]/85 bg-white/90 py-2.5 pl-10 pr-3.5 text-[14px] text-[#1d1d1f] outline-none transition placeholder:text-[#86868b] focus:border-[#0071e3] focus:ring-4 focus:ring-[#0071e3]/10" placeholder="搜索标题/用户名/网址/备注/标签" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&loadRecords(selectedSpaceId, e.currentTarget.value)} />
+          </div>
           <button className={secondaryBtn} onClick={()=>loadRecords(selectedSpaceId)}>搜索</button>
         </div>
 
-        {error && <div className="text-[13px] text-[#d70015] bg-[#fff2f4] border border-[#ffd8dd] rounded-2xl px-4 py-3">{error}</div>}
-        {notice && <div className="text-[13px] text-[#1f7a37] bg-[#f0fbf4] border border-[#d7f0df] rounded-2xl px-4 py-3">{notice}</div>}
+        {error && <div role="alert" className="break-words rounded-2xl border border-[#ffd8dd] bg-[#fff2f4] px-4 py-3 text-[13px] leading-5 text-[#d70015]">{error}</div>}
+        {notice && <div role="status" aria-live="polite" className="break-words rounded-2xl border border-[#d7f0df] bg-[#f0fbf4] px-4 py-3 text-[13px] leading-5 text-[#1f7a37]">{notice}</div>}
 
-        <div className={`${cardCls} p-5`}>
-          <div className="flex items-center justify-between mb-4 gap-3">
-            <div>
+        <div className={`${glassCard} p-5`}>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-[17px] font-semibold text-[#1d1d1f]">记录</h2>
-              <p className="text-[12px] text-[#86868b] mt-0.5">{selectedSpace ? `空间：${selectedSpace.name}` : "未选择空间"}</p>
+              <p className="mt-0.5 truncate text-[12px] text-[#86868b]">{selectedSpace ? `当前空间：${selectedSpace.name}` : "未选择空间"}</p>
             </div>
-            <span className="text-[12px] text-[#86868b]">{records.length} 条</span>
+            <span className="shrink-0 rounded-full border border-[#d2d2d7]/70 bg-white/80 px-2.5 py-1 text-[12px] font-medium text-[#6e6e73]">{records.length} 条</span>
           </div>
           <div className="space-y-3">
-            {records.length === 0 && <div className="rounded-xl border border-dashed border-[#d2d2d7] bg-[#fbfbfd] px-4 py-10 text-center text-[14px] text-[#6e6e73]">当前空间暂无记录</div>}
+            {records.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-[#d2d2d7] bg-[#fbfbfd]/80 px-4 py-12 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eef4ff] text-[#0071e3]">
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="9" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                  </svg>
+                </div>
+                <p className="mt-3 text-[15px] font-medium text-[#1d1d1f]">当前空间暂无记录</p>
+                <p className="mt-1 text-[13px] text-[#6e6e73]">新增一条记录，所有内容仅加密保存在本机。</p>
+                <button className={`${primaryBtn} mt-4`} onClick={openNewRecord}>新增记录</button>
+              </div>
+            )}
             {records.map((r) => (
-              <div key={r.id} className="rounded-xl border border-[#e5e5ea] bg-[#fbfbfd] p-4 space-y-3">
+              <div key={r.id} className="rounded-2xl border border-[#e5e5ea] bg-white/90 p-4 shadow-[0_1px_2px_rgba(15,35,70,0.03)] transition hover:border-[#d2d2d7] hover:shadow-[0_10px_24px_-18px_rgba(15,35,70,0.35)]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-semibold text-[15px] text-[#1d1d1f] truncate">{r.title}</div>
-                    <div className="text-[12px] text-[#6e6e73] mt-0.5 truncate">{r.username || "（无用户名）"}{r.url ? ` · ${r.url}` : ""}</div>
+                    <div className="truncate text-[15px] font-semibold text-[#1d1d1f]">{r.title}</div>
+                    <div className="mt-0.5 truncate text-[12px] text-[#6e6e73]">{r.username || "（无用户名）"}{r.url ? ` · ${r.url}` : ""}</div>
                   </div>
-                  <div className="flex gap-2 shrink-0">
-                    <button className="text-[12px] font-medium text-[#0071e3] hover:text-[#0077ed]" onClick={()=>startEdit(r)}>编辑</button>
-                    <button className="text-[12px] font-medium text-[#d70015] hover:text-[#c00012]" onClick={()=>handleDelete(r.id)}>删除</button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button className="rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-[#0071e3] transition hover:bg-[#eef4ff] hover:text-[#0077ed]" onClick={()=>startEdit(r)}>编辑</button>
+                    <button className="rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-[#d70015] transition hover:bg-[#fff2f4] hover:text-[#c00012]" onClick={()=>handleDelete(r.id)}>删除</button>
                   </div>
                 </div>
-                <div className="text-[13px] text-[#424245] flex items-center gap-2 flex-wrap">
-                  <span className="text-[#6e6e73]">密码</span>
-                  <span className="font-mono text-[13px] bg-white border border-[#e5e5ea] rounded-md px-2 py-0.5">{revealed[r.id] ? r.password : "••••••••"}</span>
-                  <button className="text-[12px] font-medium text-[#0071e3] hover:text-[#0077ed]" onClick={()=>setRevealed({...revealed,[r.id]:!revealed[r.id]})}>{revealed[r.id]?"隐藏":"显示"}</button>
-                  <button className="text-[12px] font-medium text-[#0071e3] hover:text-[#0077ed]" onClick={()=>handleCopy(r.id)}>复制</button>
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#e5e5ea]/80 bg-[#fbfbfd] px-3 py-2">
+                  <span className="text-[12px] font-medium text-[#6e6e73]">密码</span>
+                  <span className="rounded-md border border-[#e5e5ea] bg-white px-2 py-0.5 font-mono text-[13px] text-[#1d1d1f]">{revealed[r.id] ? r.password : "••••••••"}</span>
+                  <button className="ml-auto rounded-lg px-2 py-1 text-[12px] font-medium text-[#0071e3] transition hover:bg-[#eef4ff] hover:text-[#0077ed]" onClick={()=>setRevealed({...revealed,[r.id]:!revealed[r.id]})}>{revealed[r.id]?"隐藏":"显示"}</button>
+                  <button className="rounded-lg px-2 py-1 text-[12px] font-medium text-[#0071e3] transition hover:bg-[#eef4ff] hover:text-[#0077ed]" onClick={()=>handleCopy(r.id)}>复制</button>
                 </div>
-                {r.notes && <div className="text-[12px] text-[#6e6e73] leading-5">备注：{r.notes}</div>}
-                {r.tags.length > 0 && <div className="flex gap-1.5 flex-wrap">{r.tags.map(t => <span key={t} className="text-[11px] px-2 py-0.5 rounded-full bg-[#eef4ff] text-[#005bb5]">{t}</span>)}</div>}
+                {r.notes && <div className="mt-3 text-[12px] leading-5 text-[#6e6e73]">备注：{r.notes}</div>}
+                {r.tags.length > 0 && <div className="mt-2.5 flex flex-wrap gap-1.5">{r.tags.map(t => <span key={t} className="rounded-full bg-[#eef4ff] px-2 py-0.5 text-[11px] text-[#005bb5]">{t}</span>)}</div>}
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <Drawer title="空间" open={spacesDrawerOpen} onClose={() => setSpacesDrawerOpen(false)}>
+      <Drawer title="空间管理" open={spacesDrawerOpen} onClose={() => setSpacesDrawerOpen(false)}>
         <div className="space-y-4">
-          <p className="text-[13px] text-[#6e6e73]">按项目/类型分开存储，记录仅显示在当前空间。</p>
+          <p className="text-[13px] leading-5 text-[#6e6e73]">在主页面下拉选择空间；这里用于新建、重命名或删除空间。记录仅显示在当前空间。</p>
           <div className="flex gap-2">
-            <input className="min-w-0 flex-1 rounded-xl border border-[#d2d2d7] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#0071e3]" placeholder="新空间名称" value={newSpaceName} onChange={e=>setNewSpaceName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handleCreateSpace()} />
+            <input className="min-w-0 flex-1 rounded-xl border border-[#d2d2d7] bg-white px-3 py-2 text-[13px] outline-none transition focus:border-[#0071e3] focus:ring-4 focus:ring-[#0071e3]/10" placeholder="新空间名称" value={newSpaceName} onChange={e=>setNewSpaceName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handleCreateSpace()} />
             <button className={secondaryBtn} onClick={handleCreateSpace}>新建</button>
           </div>
           <div className="space-y-2">
             {spaces.map((s) => (
-              <button key={s.id} onClick={()=>handleSelectSpace(s.id)} className={`w-full text-left px-3 py-3 rounded-xl border transition ${s.id===selectedSpaceId ? "bg-[#0071e3] text-white border-[#0071e3]" : "bg-white text-[#1d1d1f] border-[#d2d2d7] hover:bg-[#f5f5f7]"}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-[14px]">{s.name}</span>
-                  <span className={`text-[12px] ${s.id===selectedSpaceId?"text-white/80":"text-[#86868b]"}`}>{s.recordCount} 条</span>
+              <div key={s.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#e5e5ea] bg-white px-3.5 py-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-[14px] font-medium text-[#1d1d1f]">{s.name}</span>
+                    {s.isDefault && <span className="shrink-0 rounded-full bg-[#eef4ff] px-2 py-0.5 text-[11px] text-[#005bb5]">默认</span>}
+                  </div>
+                  <div className="mt-0.5 text-[12px] text-[#86868b]">{s.recordCount} 条记录</div>
                 </div>
-              </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button className="rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-[#0071e3] transition hover:bg-[#eef4ff]" aria-label={`重命名空间 ${s.name}`} onClick={()=>handleRenameSpace(s.id)}>重命名</button>
+                  <button className="rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-[#d70015] transition hover:bg-[#fff2f4]" aria-label={`删除空间 ${s.name}`} onClick={()=>handleDeleteSpace(s.id)}>删除</button>
+                </div>
+              </div>
             ))}
-            {spaces.length === 0 && <div className="text-[13px] text-[#6e6e73]">暂无空间</div>}
-          </div>
-          <div className="flex gap-2 flex-wrap pt-2 border-t border-[#e5e5ea]">
-            <button className={secondaryBtn} onClick={handleRenameSpace} disabled={!selectedSpace}>重命名当前空间</button>
-            <button className={secondaryBtn} onClick={handleDeleteSpace} disabled={!selectedSpace}>删除当前空间</button>
+            {spaces.length === 0 && <div className="rounded-xl border border-dashed border-[#d2d2d7] px-3 py-6 text-center text-[13px] text-[#6e6e73]">暂无空间</div>}
           </div>
         </div>
       </Drawer>

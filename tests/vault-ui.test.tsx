@@ -43,13 +43,15 @@ describe("vault UI", () => {
     expect(screen.queryByText("alice")).not.toBeInTheDocument();
   });
 
-  it("opens spaces drawer from trigger", async () => {
+  it("opens spaces management drawer from trigger", async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText("GitHub")).toBeInTheDocument());
     expect(screen.queryByPlaceholderText("新空间名称")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /空间：/ }));
+    expect(screen.getByRole("combobox", { name: "选择空间" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "管理空间" }));
     await waitFor(() => expect(screen.getByPlaceholderText("新空间名称")).toBeInTheDocument());
-    expect(screen.getByRole("button", { name: "重命名当前空间" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重命名空间 默认空间" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "删除空间 默认空间" })).toBeInTheDocument();
   });
 
   it("opens record drawer for new and edit", async () => {
