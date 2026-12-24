@@ -9,6 +9,7 @@ use crate::crypto::secret::SecretBytes;
 use crate::db::repository::{self, VaultMetaRow};
 use crate::errors::{AppError, AppResult};
 use crate::models::vault::VaultStatus;
+use crate::services::space_service;
 use crate::state::{AppState, VaultSession, AUTO_LOCK_SECS};
 
 const SCHEMA_VERSION: i64 = 1;
@@ -46,6 +47,7 @@ pub fn create_vault(conn: &Connection, state: &mut AppState, master_password: &s
     repository::insert_vault_meta(conn, &meta)?;
     state.session = Some(VaultSession { vault_id, dek: SecretBytes::new(dek_bytes.to_vec()), last_activity: Instant::now() });
     state.register_successful_unlock();
+    space_service::ensure_default_space(conn, state)?;
     Ok(())
 }
 
@@ -70,6 +72,7 @@ pub fn unlock_vault(conn: &Connection, state: &mut AppState, master_password: &s
     if dek.as_slice().len() != 32 { state.register_failed_unlock(); return Err(AppError::invalid_master_password()); }
     state.session = Some(VaultSession { vault_id: meta.id, dek, last_activity: Instant::now() });
     state.register_successful_unlock();
+    space_service::ensure_default_space(conn, state)?;
     Ok(())
 }
 

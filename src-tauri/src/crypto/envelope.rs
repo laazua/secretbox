@@ -10,6 +10,10 @@ pub fn aad_record(vault_id: &str, record_id: &str, record_type: &str, schema_ver
     format!("{vault_id}|{record_id}|{record_type}|{schema_version}").into_bytes()
 }
 
+pub fn aad_space(vault_id: &str, space_id: &str, schema_version: i64) -> Vec<u8> {
+    format!("{vault_id}|{space_id}|space|{schema_version}").into_bytes()
+}
+
 pub fn wrap_dek(kek: &SecretBytes, dek: &[u8; KEY_LEN], vault_id: &str, schema_version: i64) -> AppResult<(Vec<u8>, [u8; NONCE_LEN])> {
     let nonce = aead::generate_nonce();
     let kek_bytes: &[u8; KEY_LEN] = kek.as_slice().try_into().map_err(|_| AppError::crypto())?;

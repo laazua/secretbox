@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct PasswordRecordDto {
     pub id: String,
+    pub space_id: String,
     pub title: String,
     pub username: String,
     pub password: String,
@@ -17,6 +18,7 @@ pub struct PasswordRecordDto {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PasswordRecordInput {
+    pub space_id: String,
     pub title: String,
     pub username: String,
     pub password: String,
