@@ -27,3 +27,42 @@ body {
 * { box-sizing: border-box; }
 ::selection { background: #cce4ff; }
 input, textarea, button { font: inherit; }
+
+/* Login/authentication screens: local-only layered background */
+.auth-bg {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  background:
+    radial-gradient(900px 540px at 12% 6%, rgba(0, 113, 227, 0.16), transparent 62%),
+    radial-gradient(780px 520px at 88% 10%, rgba(88, 86, 214, 0.14), transparent 64%),
+    radial-gradient(720px 480px at 50% 108%, rgba(0, 199, 190, 0.12), transparent 60%),
+    linear-gradient(160deg, #f8faff 0%, #eef3fa 46%, #f5f5f7 100%);
+}
+.auth-grid {
+  background-image:
+    linear-gradient(rgba(29, 29, 31, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29, 29, 31, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 82% 72% at 50% 44%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse 82% 72% at 50% 44%, #000 30%, transparent 78%);
+}
+.auth-input {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgba(210, 210, 215, 0.85);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0.8rem 1rem 0.8rem 2.75rem;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.auth-input::placeholder { color: #86868b; }
+.auth-input:hover { border-color: rgba(134, 134, 139, 0.75); }
+.auth-input:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.12);
+}
+.auth-input:disabled { opacity: 0.6; cursor: not-allowed; }

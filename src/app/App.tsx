@@ -11,6 +11,61 @@ function errMsg(e: unknown): string {
   return "操作失败，请重试。";
 }
 
+function AuthShell({ title, description, children, footnote }: { title: string; description: React.ReactNode; children: React.ReactNode; footnote: React.ReactNode }) {
+  return (
+    <div className="auth-bg min-h-screen w-full flex items-center justify-center px-4 py-6 sm:px-6 sm:py-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="auth-grid absolute inset-0" />
+        <div className="absolute -left-24 -top-28 h-[360px] w-[360px] rounded-full bg-[#0071e3]/15 blur-3xl" />
+        <div className="absolute -bottom-36 -right-24 h-[420px] w-[420px] rounded-full bg-[#5856d6]/15 blur-3xl" />
+        <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70" />
+        <div className="absolute left-1/2 top-1/2 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0071e3]/10" />
+      </div>
+      <main className="relative w-full max-w-[460px]">
+        <div className="rounded-[30px] border border-white/75 bg-white/80 p-6 sm:p-8 shadow-[0_28px_80px_-32px_rgba(15,35,70,0.35),0_4px_16px_rgba(15,35,70,0.06)] backdrop-blur-xl">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0071e3] to-[#5856d6] shadow-[0_8px_20px_-6px_rgba(0,113,227,0.6)]">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+                <path d="M9.5 12.2l1.8 1.8 3.4-3.6" />
+              </svg>
+            </div>
+            <div>
+              <div className="text-[15px] font-semibold tracking-tight text-[#1d1d1f]">SecretBox</div>
+              <div className="text-[11px] font-medium tracking-[0.16em] text-[#6e6e73]">LOCAL VAULT</div>
+            </div>
+          </div>
+          <div className="mt-6 space-y-2">
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[#1d1d1f]">{title}</h1>
+            <p className="text-[14px] leading-6 text-[#6e6e73]">{description}</p>
+          </div>
+          <div className="mt-6 space-y-4">{children}</div>
+          <div className="mt-6 border-t border-[#1d1d1f]/[0.07] pt-5">
+            <p className="text-[12px] leading-5 text-[#86868b]">{footnote}</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function AuthFieldIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#86868b]">
+      {children}
+    </span>
+  );
+}
+
+function AuthFeedback({ error, notice }: { error: string; notice: string }) {
+  return (
+    <>
+      {error && <div role="alert" className="break-words rounded-xl border border-[#ffd8dd] bg-[#fff2f4] px-3.5 py-2.5 text-[13px] leading-5 text-[#d70015]">{error}</div>}
+      {notice && <div role="status" aria-live="polite" className="break-words rounded-xl border border-[#d7f0df] bg-[#f0fbf4] px-3.5 py-2.5 text-[13px] leading-5 text-[#1f7a37]">{notice}</div>}
+    </>
+  );
+}
+
 function Drawer({ title, open, onClose, children, wide = false }: { title: string; open: boolean; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   if (!open) return null;
   return (
@@ -117,11 +172,13 @@ export default function App() {
   }, [status?.unlocked]);
 
   async function handleCreateVault() {
+    if (busy) return;
     setError(""); setNotice("");
     try { setBusy(true); await api.createVault(master, confirm); setMaster(""); setConfirm(""); setNotice("密码库已创建并解锁。"); await refreshStatus(); }
     catch (e) { setError(errMsg(e)); } finally { setBusy(false); }
   }
   async function handleUnlock() {
+    if (busy) return;
     setError(""); setNotice("");
     try { setBusy(true); await api.unlockVault(master); setMaster(""); await refreshStatus(); }
     catch (e) { setError(errMsg(e)); } finally { setBusy(false); }
@@ -230,49 +287,72 @@ export default function App() {
   const secondaryBtn = "inline-flex items-center justify-center rounded-xl border border-[#d2d2d7] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1d1d1f] transition hover:bg-[#f5f5f7]";
   const cardCls = "bg-white/90 backdrop-blur rounded-2xl border border-[#d2d2d7]/60 shadow-[0_1px_2px_rgba(0,0,0,0.04)]";
 
-  if (!status) return <div className="min-h-screen flex items-center justify-center text-[#6e6e73] text-[15px]">加载中...</div>;
+  const authInputCls = "auth-input";
+  const authLabelCls = "block text-[13px] font-medium text-[#424245]";
+  const authBtnCls = "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0071e3] px-4 py-3 text-[15px] font-medium text-white shadow-[0_12px_24px_-12px_rgba(0,113,227,0.8)] transition hover:bg-[#0077ed] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/25 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none";
+  const lockIcon = (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+
+  if (!status) {
+    return (
+      <AuthShell title="正在打开密码库" description="正在检查本地密码库状态，请稍候。" footnote="本应用离线运行，数据仅保存在本机。">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#d2d2d7]/70 bg-white/70 px-4 py-3 text-[13px] text-[#6e6e73]" role="status" aria-live="polite">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0071e3]/25 border-t-[#0071e3]" aria-hidden="true" />
+          加载中...
+        </div>
+      </AuthShell>
+    );
+  }
 
   if (!status.exists) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#f5f5f7]">
-        <div className={`w-full max-w-[480px] ${cardCls} p-8 space-y-5`}>
-          <div className="space-y-1.5">
-            <div className="text-[13px] font-medium text-[#6e6e73]">SecretBox</div>
-            <h1 className="text-[28px] font-semibold tracking-tight text-[#1d1d1f]">创建密码库</h1>
-            <p className="text-[14px] leading-6 text-[#6e6e73]">首次使用请设置主密码。主密码用于解锁本地密码库，<b className="text-[#1d1d1f]">无法找回</b>，请妥善保管。</p>
+      <AuthShell
+        title="创建密码库"
+        description={<>首次使用请设置主密码。主密码用于解锁本地密码库，<b className="font-semibold text-[#1d1d1f]">无法找回</b>，请妥善保管。</>}
+        footnote="本应用离线运行，数据仅保存在本机。自动锁定：5 分钟无操作（固定）。"
+      >
+        <label className={authLabelCls} htmlFor="setup-master">主密码（至少 10 位）
+          <div className="relative mt-1.5">
+            <AuthFieldIcon>{lockIcon}</AuthFieldIcon>
+            <input id="setup-master" className={authInputCls} type="password" value={master} onChange={e=>setMaster(e.target.value)} placeholder="输入主密码" disabled={busy} autoComplete="new-password" />
           </div>
-          <label className={labelCls}>主密码（至少 10 位）
-            <input className={inputCls} type="password" value={master} onChange={e=>setMaster(e.target.value)} placeholder="输入主密码" />
-          </label>
-          <label className={labelCls}>确认主密码
-            <input className={inputCls} type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="再次输入主密码" />
-          </label>
-          {error && <div className="text-[13px] text-[#d70015] bg-[#fff2f4] border border-[#ffd8dd] rounded-xl px-3.5 py-2.5">{error}</div>}
-          {notice && <div className="text-[13px] text-[#1f7a37] bg-[#f0fbf4] border border-[#d7f0df] rounded-xl px-3.5 py-2.5">{notice}</div>}
-          <button disabled={busy} className={`${primaryBtn} w-full`} onClick={handleCreateVault}>创建密码库</button>
-          <p className="text-[12px] leading-5 text-[#86868b] text-center">本应用离线运行，数据仅保存在本机。自动锁定：5 分钟无操作（固定）。</p>
-        </div>
-      </div>
+        </label>
+        <label className={authLabelCls} htmlFor="setup-confirm">确认主密码
+          <div className="relative mt-1.5">
+            <AuthFieldIcon>
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+            </AuthFieldIcon>
+            <input id="setup-confirm" className={authInputCls} type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="再次输入主密码" disabled={busy} autoComplete="new-password" />
+          </div>
+        </label>
+        <AuthFeedback error={error} notice={notice} />
+        <button disabled={busy} className={authBtnCls} onClick={handleCreateVault}>{busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true" />}创建密码库</button>
+      </AuthShell>
     );
   }
 
   if (!status.unlocked) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#f5f5f7]">
-        <div className={`w-full max-w-[420px] ${cardCls} p-8 space-y-5`}>
-          <div className="space-y-1.5">
-            <div className="text-[13px] font-medium text-[#6e6e73]">SecretBox</div>
-            <h1 className="text-[28px] font-semibold tracking-tight text-[#1d1d1f]">解锁 SecretBox</h1>
-            <p className="text-[14px] leading-6 text-[#6e6e73]">输入主密码以访问本地密码库。</p>
+      <AuthShell
+        title="解锁 SecretBox"
+        description="输入主密码以访问本地密码库。"
+        footnote="本地离线运行 · 数据仅保存在本机 · 自动锁定 5 分钟（固定）"
+      >
+        <label className={authLabelCls} htmlFor="unlock-master">主密码
+          <div className="relative mt-1.5">
+            <AuthFieldIcon>{lockIcon}</AuthFieldIcon>
+            <input id="unlock-master" className={authInputCls} type="password" value={master} onChange={e=>setMaster(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handleUnlock()} placeholder="输入主密码" disabled={busy} autoComplete="current-password" />
           </div>
-          <label className={labelCls}>主密码
-            <input className={inputCls} type="password" value={master} onChange={e=>setMaster(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handleUnlock()} placeholder="输入主密码" />
-          </label>
-          {error && <div className="text-[13px] text-[#d70015] bg-[#fff2f4] border border-[#ffd8dd] rounded-xl px-3.5 py-2.5">{error}</div>}
-          {notice && <div className="text-[13px] text-[#1f7a37] bg-[#f0fbf4] border border-[#d7f0df] rounded-xl px-3.5 py-2.5">{notice}</div>}
-          <button disabled={busy} className={`${primaryBtn} w-full`} onClick={handleUnlock}>解锁</button>
-        </div>
-      </div>
+        </label>
+        <AuthFeedback error={error} notice={notice} />
+        <button disabled={busy} className={authBtnCls} onClick={handleUnlock}>{busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true" />}解锁</button>
+      </AuthShell>
     );
   }
 
