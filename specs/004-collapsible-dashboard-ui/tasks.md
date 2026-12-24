@@ -76,7 +76,7 @@
 
 - [x] T012 [US3] Verify lock/visibility-clear paths still reset sensitive UI state with new collapse state in `src/app/App.tsx`
 - [x] T013 [P] [US3] Update security/storage regression test selectors if needed in `tests/vault-security-storage.test.tsx`
-- [ ] T014 [US3] Run manual regression against `specs/004-collapsible-dashboard-ui/quickstart.md` and note results
+- [x] T014 [US3] Run manual regression against `specs/004-collapsible-dashboard-ui/quickstart.md` and note results
 
 **Checkpoint**: All stories functional
 
@@ -122,7 +122,7 @@
 
 - Evidence (2026-12-24): `pnpm lint` PASS, `pnpm test` PASS (6 tests, incl. collapse/edit auto-expand), `pnpm build` PASS, `cargo test --manifest-path src-tauri/Cargo.toml` PASS. `pnpm tauri build --target x86_64-pc-windows-gnu --no-bundle` PASS; `dist-release/SecretBox-windows-x64-portable.zip` rebuilt.
 - T004: no `src/styles/globals.css` change needed.
-- T014 pending: manual Windows GUI regression (quickstart) needs user confirmation.
+- T014 手工验收：用户确认通过（2026-12-24）。
 
 - Do not add deps/permissions/network.
 - Do not persist sensitive data or collapse state across lock.
