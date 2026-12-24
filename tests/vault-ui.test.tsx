@@ -42,4 +42,31 @@ describe("vault UI", () => {
     expect(screen.queryByText("S3cret!value")).not.toBeInTheDocument();
     expect(screen.queryByText("alice")).not.toBeInTheDocument();
   });
+
+  it("collapses blocks while keeping record list usable", async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("GitHub")).toBeInTheDocument());
+    const toggles = screen.getAllByRole("button", { name: /收起/ });
+    // collapse spaces (first)
+    fireEvent.click(toggles[0]);
+    expect(screen.queryByPlaceholderText("新空间名称")).not.toBeInTheDocument();
+    expect(screen.getByText("GitHub")).toBeInTheDocument();
+
+    // collapse editor (remaining expanded toggle)
+    fireEvent.click(screen.getByRole("button", { name: /收起/ }));
+    expect(screen.queryByText("保存")).not.toBeInTheDocument();
+    expect(screen.getByText("GitHub")).toBeInTheDocument();
+  });
+
+  it("auto-expands editor when editing a collapsed form", async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("GitHub")).toBeInTheDocument());
+    // collapse editor: second collapse button in DOM (spaces then editor)
+    const toggles = screen.getAllByRole("button", { name: /收起/ });
+    fireEvent.click(toggles[1]);
+    expect(screen.queryByText("保存")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("编辑"));
+    await waitFor(() => expect(screen.getByText("保存")).toBeInTheDocument());
+    expect(screen.getByDisplayValue("GitHub")).toBeInTheDocument();
+  });
 });
