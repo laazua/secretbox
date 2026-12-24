@@ -43,30 +43,25 @@ describe("vault UI", () => {
     expect(screen.queryByText("alice")).not.toBeInTheDocument();
   });
 
-  it("collapses blocks while keeping record list usable", async () => {
+  it("opens spaces drawer from trigger", async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText("GitHub")).toBeInTheDocument());
-    const toggles = screen.getAllByRole("button", { name: /收起/ });
-    // collapse spaces (first)
-    fireEvent.click(toggles[0]);
     expect(screen.queryByPlaceholderText("新空间名称")).not.toBeInTheDocument();
-    expect(screen.getByText("GitHub")).toBeInTheDocument();
-
-    // collapse editor (remaining expanded toggle)
-    fireEvent.click(screen.getByRole("button", { name: /收起/ }));
-    expect(screen.queryByText("保存")).not.toBeInTheDocument();
-    expect(screen.getByText("GitHub")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /空间：/ }));
+    await waitFor(() => expect(screen.getByPlaceholderText("新空间名称")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "重命名当前空间" })).toBeInTheDocument();
   });
 
-  it("auto-expands editor when editing a collapsed form", async () => {
+  it("opens record drawer for new and edit", async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText("GitHub")).toBeInTheDocument());
-    // collapse editor: second collapse button in DOM (spaces then editor)
-    const toggles = screen.getAllByRole("button", { name: /收起/ });
-    fireEvent.click(toggles[1]);
-    expect(screen.queryByText("保存")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "新增记录" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "保存" })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "保存" })).not.toBeInTheDocument());
+
     fireEvent.click(screen.getByText("编辑"));
-    await waitFor(() => expect(screen.getByText("保存")).toBeInTheDocument());
-    expect(screen.getByDisplayValue("GitHub")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByDisplayValue("GitHub")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "保存" })).toBeInTheDocument();
   });
 });
